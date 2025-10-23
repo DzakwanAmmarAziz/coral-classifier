@@ -3,6 +3,8 @@ import tensorflow as tf
 import numpy as np
 from PIL import Image
 import random
+import gdown
+import os
 import time
 
 # ---------- Konfigurasi Halaman ----------
@@ -60,12 +62,24 @@ with col2:
 # ---------- Fungsi Load Model ----------
 @st.cache_resource
 def load_model(model_name):
-    if model_name == "Ensemble_4_Model":
-        path = "models/Ensemble_4_Model.h5"
-    else:
-        path = "models/mobilenet_model.h5"
-    return tf.keras.models.load_model(path)
+    model_dir = "models"
+    os.makedirs(model_dir, exist_ok=True)
 
+    model_path = os.path.join(model_dir, f"{model_name}.h5")
+
+    # ID dari Google Drive kamu
+    file_id = "1hB3ZdBW8IzJhvMZWcXXFBVW8EChbgslF"  
+    url = f"https://drive.google.com/uc?id={file_id}"
+
+    # Jika model belum ada, download otomatis
+    if not os.path.exists(model_path):
+        with st.spinner("🔽 Mengunduh model dari Google Drive..."):
+            gdown.download(url, model_path, quiet=False)
+
+    # Load model setelah download
+    return tf.keras.models.load_model(model_path)
+
+# ---------- Load Model ----------
 with st.spinner(f"🔄 Memuat model {model_choice}..."):
     model = load_model(model_choice)
 st.success(f"✅ Model {model_choice} berhasil dimuat!")
